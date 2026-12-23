@@ -1,0 +1,28 @@
+Package: extraterrestrial
+Type: Package
+Title: Mathematical Models for Estimating Extraterrestrial Life
+Version: 0.2.1
+Authors@R: person("Chester C.", "Deocaris",
+    email = "ccdeocaris@pup.edu.ph",
+    role = c("aut", "cre"))
+Description: Provides mathematical and computational models for
+    estimating extraterrestrial life, planetary habitability,
+    the emergence of intelligence, the abundance of technological
+    civilizations, and their detectability. The package includes
+    implementations and computational adaptations of published
+    models from the astrobiology and search for extraterrestrial
+    intelligence literature, including those described by
+    Drake (2013) <doi:10.1017/S1473550413000207>,
+    Foucher et al. (2017) <doi:10.3390/life7040040>,
+    and Seager (2018) <doi:10.1017/S1473550417000052>.
+    Individual model documentation provides mathematical formulations,
+    historical backgrounds, assumptions, limitations, computational
+    details, references, and reproducible examples.
+Depends: R (>= 3.5.0)
+License: GPL-3
+Encoding: UTF-8
+NeedsCompilation: no
+Config/roxygen2/version: 8.1.2
+Suggests:
+    testthat (>= 3.0.0)
+Config/testthat/edition: 3

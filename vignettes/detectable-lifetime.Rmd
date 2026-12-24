@@ -1,0 +1,128 @@
+---
+title: "How does detectable lifetime affect the expected number of civilizations?"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{How does detectable lifetime affect the expected number of civilizations?}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+A population of detectable civilizations can grow over time even if the
+rate at which new civilizations appear stays constant. How long does it take
+to approach the expected count given by the Drake equation?
+
+This example uses `drake()` to calculate a stationary expectation and
+`glade_ballet_bastien()` to examine how an initially empty population
+approaches that expectation. All inputs are hypothetical. No external
+data or network connection is required.
+
+## Define a scenario
+
+Use years throughout. Assume that each year two stars form on average.
+The remaining factors describe successive conditions for a civilization
+to become detectable.
+
+```{r inputs}
+library(extraterrestrial)
+
+R  <- 2     # Stars formed per year
+fp <- 0.9   # Fraction of stars with planets
+Ne <- 0.2   # Mean potentially habitable planets per planetary system
+fl <- 0.5   # Fraction of these planets developing life
+fi <- 0.1   # Fraction of life-bearing planets developing intelligence
+fc <- 0.5   # Fraction developing detectable technology
+rate <- R * fp * Ne * fl * fi * fc
+rate
+```
+
+These assumptions imply an average of 0.009 new detectable civilizations
+per year. This rate describes the onset of detectability. A civilization
+may remain in existence after its detectable phase ends.
+
+## Compare three detectable lifetimes
+
+Pass a vector of lifetimes to `drake()` while holding the other factors
+constant. The expected count equals the rate multiplied by the mean
+detectable lifetime.
+
+```{r stationary}
+years <- c(100, 1000, 10000)
+expected <- drake(R, fp, Ne, fl, fi, fc, years)
+stopifnot(isTRUE(all.equal(as.numeric(expected), rate * years)))
+data.frame(lifetime_years = years, expected_count = expected)
+```
+
+The three expectations are 0.9, 9, and 90. A fractional expectation is
+an average over possible populations. It is not the probability of
+finding at least one civilization.
+
+## Follow an initially empty population
+
+Choose the middle scenario. In the first model every civilization remains
+detectable for exactly 1,000 years. In the second, detectable lifetimes
+follow an exponential distribution with the same mean. The function
+returns the expected count in `mean` and the probability of at least one
+currently detectable civilization in `p_any`.
+
+```{r trajectories}
+L <- years[2]
+target <- expected[2]
+time <- seq(0, 5 * L, by = 10)
+fixed <- glade_ballet_bastien(R, fp, Ne, fl, fi, fc, L, time,
+                              lifetime = "fixed")
+expo <- glade_ballet_bastien(R, fp, Ne, fl, fi, fc, L, time,
+                             lifetime = "exponential")
+i <- match(c(0, 100, L, 3 * L, 5 * L), time)
+round(data.frame(year = time[i], fixed_mean = fixed$mean[i],
+                 exponential_mean = expo$mean[i],
+                 fixed_p_any = fixed$p_any[i],
+                 exponential_p_any = expo$p_any[i]), 4)
+```
+
+At year 100 the fixed-lifetime model has an expected count of 0.9.
+Under its Poisson assumption, the probability of at least one is
+approximately 0.593. Neither quantity accounts for telescope sensitivity
+or signal propagation.
+
+```{r compare, fig.width=6.5, fig.height=4, fig.cap="Expected counts from an initially empty population. Both lifetime distributions have a mean of 1,000 years."}
+plot(time, fixed$mean, type = "l", lwd = 2, col = "#164F73",
+     xlab = "Years since the start of the scenario",
+     ylab = "Expected detectable civilizations", ylim = c(0, 1.1 * target))
+lines(time, expo$mean, lwd = 2, lty = 2, col = "#A34216")
+legend("bottomright", c("Fixed lifetime", "Exponential lifetime"),
+       col = c("#164F73", "#A34216"), lty = 1:2, lwd = 2, bty = "n")
+```
+
+## Estimate the time to reach 95 percent of the stationary mean
+
+The first sampled time above a threshold depends on the grid spacing.
+Compare the grid results with the analytical times from the fixed and
+exponential mean functions.
+
+```{r threshold}
+fraction <- 0.95
+first_time <- function(x) time[which(x$mean >= fraction * target - 1e-10)[1]]
+sampled <- c(first_time(fixed), first_time(expo))
+exact <- c(fraction * L, -L * log1p(-fraction))
+stopifnot(all(sampled >= exact - 1e-8),
+          all(sampled - exact < 10 + 1e-8))
+data.frame(lifetime = c("Fixed", "Exponential"),
+           grid_year = sampled, analytical_year = round(exact, 2))
+```
+
+With fixed lifetimes the mean reaches 95 percent of nine after 950 years.
+With exponential lifetimes the same threshold takes about 2,996 years,
+first appearing at year 3,000 on the ten-year grid. Some civilizations
+in the exponential model cease to be detectable well before the mean
+lifetime. The two models therefore give different early counts despite
+sharing the same stationary expectation.
+
+To explore a different scenario, change `fraction` to 0.90 and rerun the
+last chunk. The threshold concerns the expected population size, not the
+probability of detecting a signal.
+
+## Model documentation
+
+See `?drake` and `?glade_ballet_bastien` for argument definitions and
+assumptions. The second function implements a reduced population model
+inspired by [Glade, Ballet and Bastien (2012)](https://doi.org/10.1017/S1473550411000413).

@@ -1,4 +1,21 @@
-# extraterrestrial 0.2.1 (Under development)
+# extraterrestrial 0.2.2
+
+## Documentation and reproducibility
+
+- Added a package vignette demonstrating an integrated workflow
+  using the Drake equation and the Glade-Ballet-Bastien model.
+- Added the GitHub development repository and issue tracker
+  to DESCRIPTION.
+- Added knitr and rmarkdown as vignette-building dependencies.
+
+## Computational models
+
+- Retained all 16 mathematical models and computational adaptations.
+- No changes were made to mathematical formulations, computational
+  algorithms, or public function interfaces.
+
+
+# extraterrestrial 0.2.1
 
 ## Bug fixes
 

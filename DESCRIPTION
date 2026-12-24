@@ -1,7 +1,7 @@
 Package: extraterrestrial
 Type: Package
 Title: Mathematical Models for Estimating Extraterrestrial Life
-Version: 0.2.1
+Version: 0.2.2
 Authors@R: person("Chester C.", "Deocaris",
     email = "ccdeocaris@pup.edu.ph",
     role = c("aut", "cre"))
@@ -20,9 +20,14 @@ Description: Provides mathematical and computational models for
     details, references, and reproducible examples.
 Depends: R (>= 3.5.0)
 License: GPL-3
+URL: https://github.com/ChesterDeocaris/extraterrestrial
+BugReports: https://github.com/ChesterDeocaris/extraterrestrial/issues
 Encoding: UTF-8
 NeedsCompilation: no
 Config/roxygen2/version: 8.1.2
 Suggests:
+    knitr,
+    rmarkdown,
     testthat (>= 3.0.0)
 Config/testthat/edition: 3
+VignetteBuilder: knitr, rmarkdown
